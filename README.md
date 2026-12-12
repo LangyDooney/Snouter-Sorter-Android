@@ -7,10 +7,13 @@ The app is a small Android WebView shell around the published Snouter Sorter sit
 - Site: https://snouter-sorter.floot.app/
 - App label: Snouter Sorter
 - Application ID: `org.explodingbacon.snouter`
-- Minimum Android API: 19 (Android 4.4); actual compatibility depends on the Kindle's WebView/browser engine.
+- Minimum Android API: 19 (Android 4.4); actual compatibility depends on the device's WebView/browser engine.
 - The wrapper now keeps a private on-device cache of the app document and same-origin static web assets (up to approximately 40 MB). After a successful online launch, those files can be served from local storage when the network is unavailable. The cache is retained in the app's private files directory and is not shared with other apps.
 
 **This only makes the app shell load offline.** Sign-in, inventory API requests, and edits still require a connection until the separate Floot web-app work adds local inventory storage and queued synchronization. The wrapper deliberately does not cache authenticated API responses.
+
+## Install the app
+Either build it yourself (see below) or download the latest stable release from the releases tab. You can also install devlopment versions automatically built after each commit.
 
 ## Build with Android Studio
 
@@ -32,10 +35,6 @@ gradle assembleDebug
 
 The output is the same `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Kindle compatibility note
-
-The exact Kindle Fire model and Fire OS version are not known yet. This project uses API 19 as its install minimum to maximize reach, but older Kindle WebView versions may not support the modern web features used by the live site. Once the Fire is available, check **Settings → Device Options → System Updates** (menu names vary) and its model / Fire OS version. We can adjust the APK after identifying it.
-
 ## Behavior and limitations
 
 - Requires internet access for sign-in, inventory data, and synchronization. The app shell/static resources can load offline after they have been cached during an online launch.
@@ -54,11 +53,6 @@ The exact Kindle Fire model and Fire OS version are not known yet. This project 
 \n\n### v6 cache fix\n\nVersion 5 caches same-origin app-shell and static-resource URLs even when they contain query strings, and logs cache writes, offline hits, and network misses under the Android log tag `SnouterOfflineCache`. If offline loading still fails, capture `adb logcat -s SnouterOfflineCache` after one online launch and one offline launch.\n
 \n### v6 threading fix
 
-Android WebView calls `shouldInterceptRequest` on a background thread. v5 incorrectly called
-`webView.getSettings()` and `CookieManager.getCookie()` from that thread, causing every
-intercepted request to fail. v6 snapshots the user-agent and cookies on the UI thread and
+Android WebView calls `shouldInterceptRequest` on a background thread. The app snapshots the user-agent and cookies on the UI thread and
 uses only those plain strings during interception. It also logs cache directory creation
 and cache-write failures.
-
-Build and install v6, launch while online, then check `adb logcat -s SnouterOfflineCache`
-for `CACHED ...` messages. A healthy run should produce multiple cache entries.
